@@ -1,16 +1,24 @@
 {
   "compilerOptions": {
-    // Módulos e alvo de compilação ajustados para Node.js tradicional
-    "target": "es2016",
+    /* Configurações do Projeto */
+    "target": "ES2020",
     "module": "commonjs",
+    "outDir": "./dist",
+    "rootDir": "./src",
 
-    // Mantém a sua configuração para importar arquivos .json
-    "resolveJsonModule": true,
-
-    // Opções recomendadas para interoperabilidade e checagem de tipos
+    /* Checagens Rigorosas */
     "strict": true,
     "esModuleInterop": true,
+    "resolveJsonModule": true, // Mantive esta linha do seu arquivo original
+
+    /* Configurações Adicionais */
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
-  }
+  },
+  "include": [
+    "src/**/*"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
 }
