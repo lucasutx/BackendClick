@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    // Módulos e alvo de compilação ajustados para Node.js tradicional
+    "target": "es2016",
+    "module": "commonjs",
+
+    // Mantém a sua configuração para importar arquivos .json
+    "resolveJsonModule": true,
+
+    // Opções recomendadas para interoperabilidade e checagem de tipos
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true
+  }
+}
