@@ -54,12 +54,14 @@ app.use(express.json());
 // ROTA DE REGISTRO
 app.post("/registrar", async (req: Request, res: Response) => {
   try {
-    const { nome, email, senha } = req.body;
+    // 1. RECEBENDO OS NOVOS DADOS DO CORPO DA REQUISIÇÃO
+    const { nome, email, senha, telefone, estado, tipo_usuario } = req.body;
 
-    if (!nome || !email || !senha) {
+    // 2. VALIDAÇÃO ATUALIZADA PARA INCLUIR OS NOVOS CAMPOS
+    if (!nome || !email || !senha || !telefone || !estado || !tipo_usuario) {
       return res
         .status(400)
-        .json({ sucesso: false, mensagem: "Nome, email e senha são obrigatórios." });
+        .json({ sucesso: false, mensagem: "Todos os campos são obrigatórios." });
     }
 
     const proprietariosRef = db.collection("proprietarios");
@@ -73,10 +75,14 @@ app.post("/registrar", async (req: Request, res: Response) => {
 
     const senhaHash = await bcrypt.hash(senha, 10);
 
+    // 3. SALVANDO OS NOVOS CAMPOS NO FIRESTORE
     const novoProprietario = await proprietariosRef.add({
       nome,
       email,
       senha: senhaHash,
+      telefone,       // <-- Campo adicionado
+      estado,         // <-- Campo adicionado
+      tipo_usuario,   // <-- Campo adicionado
       criadoEm: new Date(),
     });
 
@@ -84,7 +90,7 @@ app.post("/registrar", async (req: Request, res: Response) => {
 
     res
       .status(201)
-      .json({ sucesso: true, mensagem: "Proprietário cadastrado com sucesso!" });
+      .json({ sucesso: true, mensagem: "Cadastro realizado com sucesso!" });
   } catch (error) {
     console.error("Erro ao registrar proprietário:", error);
     res.status(500).json({ sucesso: false, mensagem: "Erro interno do servidor." });
@@ -123,6 +129,10 @@ app.post("/login", async (req: Request, res: Response) => {
 
     console.log("Login bem-sucedido para:", email);
 
+    // ==========================================================
+    // ---> INÍCIO DA CORREÇÃO <---
+    // Adicionando os dados que faltavam na resposta.
+    // ==========================================================
     res.status(200).json({
       sucesso: true,
       mensagem: "Login bem-sucedido!",
@@ -130,8 +140,15 @@ app.post("/login", async (req: Request, res: Response) => {
         id: proprietarioDoc.id,
         nome: proprietarioData.nome,
         email: proprietarioData.email,
+        telefone: proprietarioData.telefone,    // <-- Adicionado
+        estado: proprietarioData.estado,        // <-- Adicionado
+        tipo_usuario: proprietarioData.tipo_usuario // <-- Adicionado
       },
     });
+    // ==========================================================
+    // ---> FIM DA CORREÇÃO <---
+    // ==========================================================
+
   } catch (error) {
     console.error("Erro ao fazer login:", error);
     res.status(500).json({ sucesso: false, mensagem: "Erro interno do servidor." });
@@ -141,14 +158,16 @@ app.post("/login", async (req: Request, res: Response) => {
 // ROTA PARA ADICIONAR UM NOVO PET
 app.post("/pets", async (req: Request, res: Response) => {
   try {
-    const { name, breed, imageUrl, vaccines, ownerId, birthYear, isNeutered } = req.body;
+    // 1. RECEBENDO OS NOVOS DADOS DO CORPO DA REQUISIÇÃO
+    const { name, breed, imageUrl, vaccines, ownerId, birthYear, isNeutered, gender, weight } = req.body;
 
     if (!name || !breed || !ownerId) {
       return res
         .status(400)
         .json({ sucesso: false, mensagem: "Dados do pet e ID do proprietário são obrigatórios." });
     }
-
+    
+    // 2. SALVANDO OS NOVOS CAMPOS NO FIRESTORE
     const novoPet = await db.collection("pets").add({
       name,
       breed,
@@ -157,6 +176,8 @@ app.post("/pets", async (req: Request, res: Response) => {
       ownerId,
       birthYear: birthYear || null,
       isNeutered: isNeutered || false,
+      gender: gender || null,       // <-- Campo novo
+      weight: weight || null,       // <-- Campo novo
       criadoEm: new Date(),
     });
 
